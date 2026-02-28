@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>⛏️ AVENTURA DO CONHECIMENTO</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#1a1a2e;--card:#16213e;--accent:#e94560;--gold:#fbbf24;
+  --green:#34d399;--red:#f87171;--blue:#60a5fa;--purple:#a78bfa;
+  --text:#e2e8f0;--muted:#94a3b8;--dark:#0f0f23;
+  --mc-dirt:#8B6914;--mc-grass:#5B8C2A;--mc-stone:#808080;
+  --mc-diamond:#4AEDD9;--mc-gold:#FFD700;--mc-red:#FF3B3B;
+}
+html,body{
+  height:100%;overflow:hidden;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+body{
+  font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);
+  display:flex;align-items:center;justify-content:center;
+  min-height:100dvh;padding:12px;user-select:none;-webkit-user-select:none;
+  text-transform:uppercase;
+}
+/* Emphasis styles for key words */
+.em{color:var(--gold);font-weight:900}
+.em-g{color:var(--green);font-weight:900}
+.em-b{color:var(--mc-diamond);font-weight:900}
+.em-r{color:var(--red);font-weight:900}
+.em-p{color:var(--purple);font-weight:900}
+.em-big{font-size:1.15em;color:var(--gold);font-weight:900}
+.pixel-bg{
+  position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;
+  background:linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+}
+.pixel-bg .star{
+  position:absolute;width:3px;height:3px;background:#fff;border-radius:50%;
+  animation:twinkle 2s ease-in-out infinite alternate;
+}
+@keyframes twinkle{0%{opacity:0.2}100%{opacity:1}}
+.pixel-bg .ground{
+  position:absolute;bottom:0;left:0;right:0;height:60px;
+  background:repeating-linear-gradient(90deg,var(--mc-dirt) 0px,var(--mc-dirt) 30px,#7A5F12 30px,#7A5F12 32px);
+  border-top:8px solid var(--mc-grass);image-rendering:pixelated;
+}
+.game-wrap{
+  position:relative;z-index:1;width:100%;max-width:440px;
+  max-height:100dvh;overflow-y:auto;overflow-x:hidden;
+  scrollbar-width:none;-ms-overflow-style:none;padding-bottom:20px;
+}
+.game-wrap::-webkit-scrollbar{display:none}
+.mc-btn{
+  background:linear-gradient(180deg,#7B7B7B 0%,#5A5A5A 40%,#4A4A4A 100%);
+  border:3px solid;border-color:#AAA #555 #333 #888;
+  color:white;font-family:'Bungee',cursive;font-size:1rem;
+  padding:12px 20px;cursor:pointer;text-align:center;
+  text-shadow:2px 2px 0 #333;letter-spacing:1px;
+  image-rendering:pixelated;transition:filter 0.1s;width:100%;display:block;
+  -webkit-appearance:none;appearance:none;outline:none;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+.mc-btn:active{filter:brightness(0.8);transform:scale(0.97)}
+.mc-btn.gold{background:linear-gradient(180deg,#FFD700 0%,#DAA520 40%,#B8860B 100%);border-color:#FFE44D #B8860B #8B6914 #DAA520;color:#3a1a00;text-shadow:1px 1px 0 rgba(255,255,255,0.3)}
+.mc-btn.green{background:linear-gradient(180deg,#5B8C2A 0%,#4A7A22 40%,#3A6A1A 100%);border-color:#7BAC4A #3A6A1A #2A5A0A #5B8C2A}
+.mc-btn.red{background:linear-gradient(180deg,#CC3333 0%,#AA2222 40%,#881111 100%);border-color:#EE5555 #881111 #660000 #CC3333}
+.mc-btn.small{font-size:0.75rem;padding:8px 14px}
+.mc-btn:disabled{opacity:0.5;pointer-events:none}
+.screen{display:none;flex-direction:column;align-items:center;gap:16px;width:100%}
+.screen.active{display:flex}
+.title{font-family:'Bungee',cursive;font-size:1.6rem;text-align:center;color:var(--gold);text-shadow:3px 3px 0 #8B6914,0 0 20px rgba(251,191,36,0.3);line-height:1.3}
+.title.small{font-size:1.1rem}
+.card{background:var(--card);border:3px solid rgba(255,255,255,0.08);border-radius:4px;padding:16px;width:100%;image-rendering:pixelated}
+.card.highlight{border-color:var(--gold);box-shadow:0 0 15px rgba(251,191,36,0.15)}
+.mc-input{background:#222;border:3px solid;border-color:#555 #333 #222 #444;color:white;font-family:'Nunito',sans-serif;font-size:1.1rem;font-weight:700;padding:12px 16px;width:100%;text-align:center;outline:none;-webkit-appearance:none;border-radius:0;text-transform:uppercase}
+.mc-input::placeholder{color:#666}
+.mc-input:focus{border-color:var(--gold)}
+.hud{display:flex;justify-content:space-between;align-items:center;width:100%;padding:8px 4px;gap:8px;flex-wrap:wrap}
+.hearts{display:flex;gap:4px;font-size:1.4rem}
+.hearts .heart{transition:all 0.3s}
+.hearts .heart.lost{opacity:0.2;transform:scale(0.8)}
+.xp-bar{flex:1;min-width:100px;height:14px;background:#333;border:2px solid #555;position:relative}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--mc-diamond));transition:width 0.5s ease}
+.xp-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Bungee',cursive;font-size:0.55rem;color:white;text-shadow:1px 1px 0 #000}
+.level-badge{font-family:'Bungee',cursive;font-size:0.7rem;background:var(--purple);color:white;padding:4px 10px;border:2px solid #8B5CF6;white-space:nowrap}
+.coins{font-family:'Bungee',cursive;font-size:0.85rem;color:var(--gold);display:flex;align-items:center;gap:4px}
+.q-text{font-size:1rem;font-weight:700;line-height:1.5;text-align:center;margin-bottom:8px}
+.q-hint{font-size:0.8rem;color:var(--mc-diamond);text-align:center;background:rgba(74,237,217,0.08);padding:8px;border:1px solid rgba(74,237,217,0.2);margin-bottom:8px;display:none}
+.q-hint.show{display:block}
+.opt-grid{display:flex;flex-direction:column;gap:8px;width:100%}
+.opt-btn{
+  background:rgba(255,255,255,0.04);border:2px solid rgba(255,255,255,0.12);
+  border-radius:4px;padding:14px 16px;font-family:'Nunito',sans-serif;
+  font-size:0.95rem;font-weight:700;color:var(--text);cursor:pointer;
+  text-align:left;transition:all 0.15s;
+  -webkit-appearance:none;appearance:none;outline:none;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+.opt-btn:active{transform:scale(0.97)}
+.opt-btn.correct{background:rgba(52,211,153,0.2);border-color:var(--green);color:var(--green)}
+.opt-btn.wrong{background:rgba(248,113,113,0.2);border-color:var(--red);color:var(--red)}
+.opt-btn.reveal{border-color:var(--green);opacity:0.7}
+.opt-btn:disabled{pointer-events:none}
+.tf-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.reward-box{text-align:center;padding:20px;background:linear-gradient(135deg,rgba(251,191,36,0.1),rgba(233,69,96,0.1));border:2px solid var(--gold);width:100%}
+.reward-emoji{font-size:3.5rem;margin-bottom:8px;animation:bounce 1s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.minigame-area{width:100%;aspect-ratio:1;max-width:300px;background:#111;border:3px solid #444;position:relative;overflow:hidden;touch-action:none;margin:8px auto 0}
+.mg-target{position:absolute;width:40px;height:40px;font-size:1.8rem;display:flex;align-items:center;justify-content:center;cursor:pointer;animation:pop-in 0.3s ease}
+@keyframes pop-in{0%{transform:scale(0)}100%{transform:scale(1)}}
+.mg-score{font-family:'Bungee',cursive;font-size:1rem;color:var(--gold);text-align:center}
+.player-list{width:100%;display:flex;flex-direction:column;gap:8px}
+.player-row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:4px;cursor:pointer}
+.player-row.active-player{border-color:var(--gold);background:rgba(251,191,36,0.05)}
+.player-avatar{width:36px;height:36px;background:var(--mc-grass);display:flex;align-items:center;justify-content:center;font-size:1.2rem;border:2px solid rgba(255,255,255,0.2);flex-shrink:0}
+.player-info{flex:1;min-width:0}
+.player-name{font-weight:800;font-size:0.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player-progress{font-size:0.75rem;color:var(--muted)}
+.player-actions{display:flex;gap:6px}
+.icon-btn{background:none;border:1px solid rgba(255,255,255,0.15);color:var(--muted);width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:0.9rem;border-radius:4px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.icon-btn:active{background:rgba(255,255,255,0.1)}
+.icon-btn.danger{border-color:rgba(248,113,113,0.3);color:var(--red)}
+.feedback-overlay{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.7)}
+.feedback-overlay.show{display:flex}
+.feedback-content{text-align:center;animation:pop-in 0.4s ease}
+.feedback-content .big{font-size:4rem}
+.feedback-content .msg{font-family:'Bungee',cursive;font-size:1.3rem;margin-top:8px}
+.feedback-content .msg.green{color:var(--green)}
+.feedback-content .msg.red{color:var(--red)}
+.scroll-y{overflow-y:auto;max-height:60dvh;width:100%;scrollbar-width:none}
+.scroll-y::-webkit-scrollbar{display:none}
+.text-center{text-align:center}.text-sm{font-size:0.85rem}.text-xs{font-size:0.75rem}
+.text-muted{color:var(--muted)}.text-gold{color:var(--gold)}.text-green{color:var(--green)}
+.w-full{width:100%}.mt-2{margin-top:8px}.mt-4{margin-top:16px}
+.hidden{display:none!important}
+.confirm-overlay{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.8);padding:20px}
+.confirm-overlay.show{display:flex}
+.confirm-box{background:var(--card);border:3px solid var(--gold);padding:24px;max-width:320px;width:100%;text-align:center}
+.confirm-box p{margin-bottom:16px;font-weight:700}
+.confirm-btns{display:flex;gap:10px}
+.confirm-btns .mc-btn{flex:1}
+</style>
+</head>
+<body>
+<div class="pixel-bg" id="pixelBg"></div>
+<div class="game-wrap" id="app">
+
+  <!-- WELCOME -->
+  <div class="screen active" id="scrWelcome">
+    <div style="font-size:3rem;text-align:center">⛏️</div>
+    <div class="title">AVENTURA DO<br>CONHECIMENTO</div>
+    <p class="text-center text-sm text-muted" style="margin-top:-8px">UMA JORNADA DE 5 FASES SOBRE SUA HISTÓRIA!</p>
+    <div class="card" style="text-align:center">
+      <p class="text-sm" style="margin-bottom:10px">✏️ ESCREVA SEU NOME PARA COMEÇAR:</p>
+      <input class="mc-input" id="nameInput" placeholder="SEU NOME AQUI..." maxlength="20" autocomplete="off">
+    </div>
+    <button class="mc-btn gold" id="btnStart" ontouchstart="">🎮 INICIAR AVENTURA</button>
+    <div id="existingPlayers" class="hidden w-full">
+      <p class="text-center text-sm text-muted" style="margin-bottom:8px">OU CONTINUE JOGANDO:</p>
+      <div class="player-list" id="playerListWelcome"></div>
+    </div>
+  </div>
+
+  <!-- HUB -->
+  <div class="screen" id="scrHub">
+    <div style="display:flex;justify-content:space-between;align-items:center;width:100%">
+      <div class="coins">💎 <span id="hubCoins">0</span></div>
+      <div class="title small" id="hubPlayerName">JOGADOR</div>
+      <button class="icon-btn" id="btnPlayers" ontouchstart="">👥</button>
+    </div>
+    <div class="card" style="text-align:center;padding:12px">
+      <div class="xp-bar" style="height:18px">
+        <div class="xp-fill" id="hubXpFill" style="width:0%"></div>
+        <div class="xp-text" id="hubXpText">0 / 5 fases</div>
+      </div>
+    </div>
+    <div class="scroll-y" id="levelList" style="display:flex;flex-direction:column;gap:10px"></div>
+  </div>
+
+  <!-- LEVEL -->
+  <div class="screen" id="scrLevel">
+    <div class="hud">
+      <div class="hearts" id="hearts"></div>
+      <div class="level-badge" id="lvlBadge">FASE 1</div>
+      <div class="coins">💎 <span id="lvlCoins">0</span></div>
+    </div>
+    <div class="xp-bar w-full">
+      <div class="xp-fill" id="lvlProgress" style="width:0%"></div>
+      <div class="xp-text" id="lvlProgressText">1 / 5</div>
+    </div>
+    <div class="card" id="questionArea"></div>
+    <div id="answerArea" class="w-full"></div>
+  </div>
+
+  <!-- REWARD -->
+  <div class="screen" id="scrReward">
+    <div class="reward-box">
+      <div class="reward-emoji" id="rewardEmoji">🏆</div>
+      <div class="title small" id="rewardTitle">FASE COMPLETA!</div>
+      <p class="text-sm text-muted mt-2" id="rewardMsg"></p>
+      <p class="text-gold mt-2" style="font-family:'Bungee',cursive" id="rewardCoins"></p>
+    </div>
+    <div class="card text-center" id="rewardMiniGameCard">
+      <p class="text-sm" style="margin-bottom:8px">🎁 <b>RECOMPENSA: MINI-GAME!</b></p>
+      <p class="text-xs text-muted" id="mgInstructions"></p>
+      <div class="minigame-area" id="mgArea"></div>
+      <p class="mg-score mt-2" id="mgScore"></p>
+    </div>
+    <button class="mc-btn gold" id="btnRewardContinue" ontouchstart="">CONTINUAR ➡️</button>
+  </div>
+
+  <!-- END -->
+  <div class="screen" id="scrEnd">
+    <div style="font-size:4rem;text-align:center">🏆</div>
+    <div class="title">PARABÉNS!</div>
+    <p class="text-center text-muted" id="endMsg"></p>
+    <div class="card text-center" id="endStats"></div>
+    <button class="mc-btn gold" id="btnEndReplay" ontouchstart="">🔄 JOGAR DE NOVO</button>
+    <button class="mc-btn" id="btnEndMenu" ontouchstart="">🏠 MENU</button>
+  </div>
+
+  <!-- PLAYERS -->
+  <div class="screen" id="scrPlayers">
+    <div class="title small">👥 JOGADORES</div>
+    <div class="player-list scroll-y" id="playerListFull"></div>
+    <button class="mc-btn green" id="btnAddPlayer" ontouchstart="">➕ NOVO JOGADOR</button>
+    <button class="mc-btn red small" id="btnResetAll" ontouchstart="">🗑️ RESETAR TUDO</button>
+    <button class="mc-btn small" id="btnBackHub" ontouchstart="">← VOLTAR</button>
+  </div>
+
+</div>
+
+<div class="feedback-overlay" id="feedbackOverlay">
+  <div class="feedback-content">
+    <div class="big" id="fbEmoji"></div>
+    <div class="msg" id="fbMsg"></div>
+  </div>
+</div>
+
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <p id="confirmText"></p>
+    <div class="confirm-btns">
+      <button class="mc-btn red small" id="confirmYes" ontouchstart="">SIM</button>
+      <button class="mc-btn small" id="confirmNo" ontouchstart="">NÃO</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const SK = 'aventura_conhecimento_v2';
+function loadData(){try{const r=localStorage.getItem(SK);if(r)return JSON.parse(r)}catch(e){}return{players:[],activePlayerId:null}}
+function saveData(d){try{localStorage.setItem(SK,JSON.stringify(d))}catch(e){}}
+function getActive(){const d=loadData();return d.players.find(p=>p.id===d.activePlayerId)||null}
+function updatePlayer(fn){const d=loadData();const p=d.players.find(p=>p.id===d.activePlayerId);if(p){fn(p);saveData(d)}return p}
+function createPlayer(name){const d=loadData();const p={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:name.trim(),coins:0,levels:{},createdAt:Date.now()};d.players.push(p);d.activePlayerId=p.id;saveData(d);return p}
+function switchPlayer(id){const d=loadData();d.activePlayerId=id;saveData(d)}
+function removePlayer(id){const d=loadData();d.players=d.players.filter(p=>p.id!==id);if(d.activePlayerId===id)d.activePlayerId=d.players[0]?.id||null;saveData(d)}
+function resetAll(){localStorage.removeItem(SK)}
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+// ===== LEVELS =====
+const LEVELS=[
+{title:"MEU NASCIMENTO",emoji:"👶",description:"COMO FOI O DIA EM QUE VOCÊ NASCEU?",lives:5,showHints:true,coinsReward:10,questions:[
+{type:'choice',text:'O <span class="em">CALENDÁRIO</span> MOSTRA INFORMAÇÕES SOBRE DATAS. QUAIS SÃO ELAS?',hint:'💡 PENSE NAS INFORMAÇÕES QUE APARECEM EM UM CALENDÁRIO! 📅',options:['DIA, MÊS E ANO','SÓ O DIA','SÓ O NOME','A COR FAVORITA'],correct:0},
+{type:'choice',text:'QUAL INFORMAÇÃO <span class="em-r">NÃO</span> ENCONTRAMOS EM UM <span class="em">CALENDÁRIO</span>?',hint:'💡 O CALENDÁRIO MOSTRA DATAS, NÃO INFORMAÇÕES PESSOAIS! 🤔',options:['OS MESES DO ANO','OS DIAS DA SEMANA','O NOME DA SUA MÃE','OS NÚMEROS DOS DIAS'],correct:2},
+{type:'tf',text:'TODO MUNDO NASCE EM UM <span class="em">MÊS</span>, UM <span class="em">DIA</span> E UM <span class="em">ANO</span>.',hint:'💡 PENSE NA SUA DATA DE ANIVERSÁRIO! 🎂',correct:true},
+{type:'choice',text:'O <span class="em-b">MAPA DO BRASIL</span> MOSTRA OS ESTADOS. QUANTAS <span class="em">REGIÕES</span> TEM O BRASIL?',hint:'💡 NORTE, NORDESTE, CENTRO-OESTE, SUDESTE E SUL! 🗺️',options:['3 REGIÕES','5 REGIÕES','10 REGIÕES','2 REGIÕES'],correct:1},
+{type:'tf',text:'TODAS AS PESSOAS NASCEM NO <span class="em-r">MESMO ESTADO</span> DO BRASIL.',hint:'💡 O BRASIL É MUITO GRANDE! 🌎',correct:false},
+{type:'choice',text:'AS <span class="em-g">FAMÍLIAS</span> PODEM SER FORMADAS DE MANEIRAS DIFERENTES. ISSO QUER DIZER QUE:',hint:'💡 EXISTEM MUITOS TIPOS DE FAMÍLIA E TODAS SÃO ESPECIAIS! ❤️',options:['TODAS AS FAMÍLIAS SÃO IGUAIS','CADA FAMÍLIA TEM SUA PRÓPRIA HISTÓRIA','SÓ EXISTE UM TIPO DE FAMÍLIA','FAMÍLIAS NÃO SÃO IMPORTANTES'],correct:1}
+]},
+{title:"MEU NOME TEM VALOR",emoji:"📝",description:"A IMPORTÂNCIA DO SEU NOME!",lives:4,showHints:true,coinsReward:15,questions:[
+{type:'choice',text:'OS <span class="em">NOMES</span> SÃO IMPORTANTES PORQUE É POR MEIO DELES QUE:',hint:'💡 QUANDO VOCÊ CONHECE ALGUÉM, O QUE FALA PRIMEIRO? 👋',options:['AS PESSOAS SE APRESENTAM PARA OS AMIGOS E A SOCIEDADE','AS PESSOAS COMPRAM BRINQUEDOS','AS PESSOAS ASSISTEM TV','AS PESSOAS DORMEM MELHOR'],correct:0},
+{type:'tf',text:'ESCOLHER O <span class="em">NOME</span> DE UM FILHO É UMA <span class="em-big">GRANDE RESPONSABILIDADE</span>.',hint:'💡 OS PAIS PENSAM MUITO ANTES DE ESCOLHER! 🤱',correct:true},
+{type:'choice',text:'O <span class="em-b">SOBRENOME</span> REVELA:',hint:'💡 O SOBRENOME VEM DOS SEUS PAIS! 👨‍👩‍👧‍👦',options:['A FAMÍLIA À QUAL PERTENCEMOS','A ESCOLA ONDE ESTUDAMOS','O TIME DE FUTEBOL','A COMIDA FAVORITA'],correct:0},
+{type:'choice',text:'DE ONDE PODE VIR O <span class="em-b">SOBRENOME</span> DE UMA PESSOA?',hint:'💡 PODE SER DO PAPAI, DA MAMÃE, OU DOS DOIS! 💑',options:['SÓ DA FAMÍLIA DA MÃE','SÓ DA FAMÍLIA DO PAI','DA FAMÍLIA DA MÃE, DO PAI, OU DOS DOIS','DA ESCOLA'],correct:2},
+{type:'tf',text:'TODAS AS PESSOAS DO MUNDO TÊM O <span class="em-r">MESMO SOBRENOME</span>.',hint:'💡 CADA FAMÍLIA TEM UM SOBRENOME DIFERENTE! 🤔',correct:false},
+{type:'choice',text:'O <span class="em-big">NOME COMPLETO</span> É FORMADO POR:',hint:'💡 EX: JOÃO PEDRO MARTINS DE SOUZA ✏️',options:['SÓ O PRIMEIRO NOME','NOME + SOBRENOME(S)','SÓ O SOBRENOME','SÓ O APELIDO'],correct:1}
+]},
+{title:"DOCUMENTO É COISA DE CRIANÇA",emoji:"📄",description:"A CERTIDÃO DE NASCIMENTO!",lives:4,showHints:false,coinsReward:20,questions:[
+{type:'choice',text:'QUAL É O <span class="em-big">PRIMEIRO DOCUMENTO</span> DE UMA PESSOA?',options:['CARTEIRA DE MOTORISTA','CERTIDÃO DE NASCIMENTO','TÍTULO DE ELEITOR','CARTEIRA DE IDENTIDADE'],correct:1},
+{type:'choice',text:'A <span class="em">CERTIDÃO DE NASCIMENTO</span> DEVE SER FEITA EM UM:',options:['HOSPITAL','CARTÓRIO','ESCOLA','SUPERMERCADO'],correct:1},
+{type:'tf',text:'A <span class="em">CERTIDÃO DE NASCIMENTO</span> DEVE SER FEITA NOS <span class="em-g">PRIMEIROS DIAS DE VIDA</span>.',correct:true},
+{type:'choice',text:'QUAIS <span class="em-b">INFORMAÇÕES</span> ESTÃO NA CERTIDÃO DE NASCIMENTO?',options:['NOME DOS TIOS E PRIMOS','HORA, DIA, MÊS E ANO DO NASCIMENTO E NOME DOS PAIS','NOME DOS AMIGOS','A ESCOLA DO BEBÊ'],correct:1},
+{type:'choice',text:'A CERTIDÃO DE NASCIMENTO DÁ ACESSO A <span class="em-g">DIREITOS</span> COMO:',options:['ATENDIMENTO MÉDICO E MATRÍCULA NA ESCOLA','COMPRAR VIDEOGAME','ESCOLHER O NOME DOS PAIS','DIRIGIR UM CARRO'],correct:0},
+{type:'tf',text:'SER <span class="em-big">CIDADÃO</span> É PODER EXERCER <span class="em-g">DIREITOS</span> E <span class="em-b">DEVERES</span> NA SOCIEDADE.',correct:true},
+{type:'choice',text:'<span class="em-r">SEM</span> A CERTIDÃO DE NASCIMENTO, O QUE ACONTECE?',options:['NADA MUDA','NÃO CONSEGUIMOS FAZER OUTROS DOCUMENTOS','GANHAMOS MAIS DOCUMENTOS','SÓ AFETA OS ADULTOS'],correct:1}
+]},
+{title:"INFORMAÇÃO E MEMÓRIA",emoji:"📸",description:"OBJETOS QUE CONTAM NOSSA HISTÓRIA!",lives:3,showHints:false,coinsReward:25,questions:[
+{type:'choice',text:'OS <span class="em">DOCUMENTOS</span> NOS IDENTIFICAM E COMPROVAM NOSSA:',options:['EXISTÊNCIA','COR FAVORITA','ALTURA','NOTA NA ESCOLA'],correct:0},
+{type:'tf',text:'NOSSA HISTÓRIA É REGISTRADA <span class="em-r">SOMENTE</span> POR DOCUMENTOS OFICIAIS.',correct:false},
+{type:'choice',text:'QUAIS <span class="em-b">OBJETOS PESSOAIS</span> PODEM GUARDAR A MEMÓRIA DE ALGUÉM?',options:['FOTOGRAFIAS, ROUPINHA DE BEBÊ E PULSEIRA DA MATERNIDADE','APENAS DOCUMENTOS DO CARTÓRIO','APENAS O NOME','NADA ALÉM DE DOCUMENTOS OFICIAIS'],correct:0},
+{type:'choice',text:'QUANDO <span class="em-r">NÃO REGISTRAM</span> O NASCIMENTO DE UMA CRIANÇA, O QUE PODE ACONTECER?',options:['NADA DE RUIM','A CRIANÇA GANHA MAIS BRINQUEDOS','PODE HAVER PERDA DE INFORMAÇÕES IMPORTANTES','A CRIANÇA FICA MAIS INTELIGENTE'],correct:2},
+{type:'tf',text:'A <span class="em-g">PULSEIRA DA MATERNIDADE</span> PODE SER UMA RECORDAÇÃO DOS PRIMEIROS ANOS DE VIDA.',correct:true},
+{type:'choice',text:'POR QUE AS FAMÍLIAS GUARDAM A <span class="em">PRIMEIRA ROUPINHA</span> DO BEBÊ?',options:['PARA VENDER','PARA QUE A MEMÓRIA SEJA PRESERVADA','PORQUE NÃO TÊM ESPAÇO NO LIXO','POR OBRIGAÇÃO DA LEI'],correct:1}
+]},
+{title:"O QUE APRENDI",emoji:"🧠",description:"REVISÃO FINAL! MOSTRE QUE APRENDEU!",lives:3,showHints:false,coinsReward:30,questions:[
+{type:'choice',text:'QUAL É O <span class="em-big">PRIMEIRO DOCUMENTO</span> DE TODAS AS PESSOAS?',options:['CARTEIRA DE IDENTIDADE','CARTEIRA DE MOTORISTA','CERTIDÃO DE NASCIMENTO','TÍTULO DE ELEITOR'],correct:2},
+{type:'choice',text:'A <span class="em">CERTIDÃO DE NASCIMENTO</span> É UM DOCUMENTO:',options:['NÃO OFICIAL','OFICIAL','PESSOAL APENAS','UM BRINQUEDO'],correct:1},
+{type:'choice',text:'QUAL DESTES É UM DOCUMENTO <span class="em-r">NÃO OFICIAL</span>?',options:['CERTIDÃO DE NASCIMENTO','CARTEIRA DE IDENTIDADE','FOTO DE FAMÍLIA','CADERNETA DE VACINAÇÃO'],correct:2},
+{type:'tf',text:'UM <span class="em-b">SAPATINHO DE BEBÊ</span> É UM DOCUMENTO OFICIAL.',correct:false},
+{type:'choice',text:'O <span class="em-b">SOBRENOME</span> DE UMA PESSOA REVELA:',options:['A ESCOLA ONDE ESTUDA','A FAMÍLIA À QUAL PERTENCE','O PAÍS ONDE MORA','A COMIDA FAVORITA'],correct:1},
+{type:'choice',text:'QUAIS <span class="em-g">DIREITOS</span> A CERTIDÃO DE NASCIMENTO GARANTE?',options:['DIRIGIR E VOTAR','SAÚDE E EDUCAÇÃO','COMPRAR BRINQUEDOS','USAR CELULAR'],correct:1},
+{type:'tf',text:'O <span class="em">CARTÓRIO</span> É ONDE SE REGISTRA O NASCIMENTO.',correct:true},
+{type:'choice',text:'QUAL AFIRMAÇÃO É <span class="em-g">VERDADEIRA</span>?',options:['DOCUMENTOS OFICIAIS E OBJETOS PESSOAIS CONTAM NOSSA HISTÓRIA','SÓ DOCUMENTOS OFICIAIS IMPORTAM','OBJETOS PESSOAIS SUBSTITUEM DOCUMENTOS','A CERTIDÃO É FEITA NA ESCOLA'],correct:0}
+]}
+];
+
+const MINI_GAMES=[
+{name:'⛏️ MINE OS DIAMANTES!',instructions:'TOQUE NOS 💎 ANTES QUE DESAPAREÇAM! CUIDADO COM AS 💣!',good:['💎','💎','💎','⭐'],bad:['💣','🧨'],duration:15},
+{name:'🕷️ CAÇA ARANHAS!',instructions:'TOQUE NAS 🕷️! NÃO TOQUE NAS 💣!',good:['🕷️','🕷️','🕸️'],bad:['💣','🧨'],duration:15},
+{name:'⭐ COLETE ESTRELAS!',instructions:'TOQUE NAS ⭐! EVITE OS 👾!',good:['⭐','🌟','✨'],bad:['👾','👻'],duration:15},
+{name:'🧱 QUEBRE BLOCOS!',instructions:'TOQUE NOS 🟨! EVITE OS ⬛!',good:['🟨','🟧','🟡'],bad:['⬛','🟫'],duration:15}
+];
+
+// ===== ENGINE =====
+let curLv=0,curQ=0,lives=5,lvScore=0,mgInt=null,mgTmr=null,mgScore=0,locked=false;
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelector('.game-wrap').scrollTop=0;
+}
+
+// WELCOME
+function initWelcome(){
+  const d=loadData();
+  const list=document.getElementById('playerListWelcome');
+  const box=document.getElementById('existingPlayers');
+  if(d.players.length>0){
+    box.classList.remove('hidden');list.innerHTML='';
+    d.players.forEach(p=>{
+      const done=Object.keys(p.levels).filter(k=>p.levels[k]?.completed).length;
+      const row=document.createElement('div');row.className='player-row';
+      row.innerHTML=`<div class="player-avatar">⛏️</div><div class="player-info"><div class="player-name">${esc(p.name)}</div><div class="player-progress">Fase ${done}/5 · 💎${p.coins}</div></div>`;
+      row.addEventListener('click',()=>{switchPlayer(p.id);showHub()});
+      list.appendChild(row);
+    });
+  } else box.classList.add('hidden');
+  showScreen('scrWelcome');
+}
+
+document.getElementById('btnStart').addEventListener('click',()=>{
+  const name=document.getElementById('nameInput').value.trim();
+  if(!name){document.getElementById('nameInput').focus();return}
+  // Check duplicate name
+  const d=loadData();
+  const existing=d.players.find(p=>p.name.toLowerCase()===name.toLowerCase());
+  if(existing){switchPlayer(existing.id);document.getElementById('nameInput').value='';showHub();return}
+  createPlayer(name);document.getElementById('nameInput').value='';showHub();
+});
+
+// HUB
+function showHub(){
+  const p=getActive();if(!p){initWelcome();return}
+  document.getElementById('hubPlayerName').textContent='⛏️ '+p.name;
+  document.getElementById('hubCoins').textContent=p.coins;
+  const done=Object.keys(p.levels).filter(k=>p.levels[k]?.completed).length;
+  document.getElementById('hubXpFill').style.width=`${(done/5)*100}%`;
+  document.getElementById('hubXpText').textContent=`${done} / 5 fases`;
+  const list=document.getElementById('levelList');list.innerHTML='';
+  LEVELS.forEach((lv,i)=>{
+    const num=i+1;const ld=p.levels[num];const prevOk=i===0||p.levels[i]?.completed;
+    const unlocked=prevOk;const isDone=ld?.completed;
+    const div=document.createElement('div');div.className='card'+(isDone?' highlight':'');
+    div.style.opacity=unlocked?'1':'0.4';div.style.cursor=unlocked?'pointer':'default';
+    const stars=isDone?'⭐'.repeat(ld.stars||1):'☆☆☆';
+    const status=isDone?`✅ Completa · ${stars}`:(unlocked?'🔓 Desbloqueada':'🔒 Bloqueada');
+    div.innerHTML=`<div style="display:flex;align-items:center;gap:12px">
+      <div style="font-size:1.8rem">${lv.emoji}</div>
+      <div style="flex:1"><div style="font-family:'Bungee',cursive;font-size:0.8rem;color:${isDone?'var(--green)':'white'}">Fase ${num}: ${lv.title}</div>
+      <div class="text-xs text-muted">${lv.description}</div>
+      <div class="text-xs mt-2" style="color:${isDone?'var(--green)':'var(--muted)'}">${status}</div></div>
+      <div style="font-size:1.2rem">${unlocked?(isDone?'🔄':'▶️'):'🔒'}</div></div>`;
+    if(unlocked)div.addEventListener('click',()=>startLevel(i));
+    list.appendChild(div);
+  });
+  if(done===5){
+    const c=document.createElement('div');c.className='card highlight text-center';
+    c.innerHTML=`<p class="text-gold" style="font-family:'Bungee',cursive">🏆 TODAS AS FASES COMPLETAS!</p><p class="text-xs text-muted mt-2">Jogue novamente para mais 💎!</p>`;
+    list.appendChild(c);
+  }
+  showScreen('scrHub');
+}
+
+document.getElementById('btnPlayers').addEventListener('click',showPlayers);
+
+// PLAYERS
+function showPlayers(){
+  const d=loadData();const list=document.getElementById('playerListFull');list.innerHTML='';
+  d.players.forEach(p=>{
+    const isA=p.id===d.activePlayerId;
+    const done=Object.keys(p.levels).filter(k=>p.levels[k]?.completed).length;
+    const row=document.createElement('div');row.className='player-row'+(isA?' active-player':'');
+    row.innerHTML=`<div class="player-avatar">${isA?'⛏️':'👤'}</div>
+      <div class="player-info"><div class="player-name">${esc(p.name)} ${isA?'(jogando)':''}</div>
+      <div class="player-progress">Fase ${done}/5 · 💎${p.coins}</div></div>
+      <div class="player-actions">${!isA?'<button class="icon-btn sw-btn" ontouchstart="">▶️</button>':''}
+      <button class="icon-btn danger dl-btn" ontouchstart="">🗑️</button></div>`;
+    const sw=row.querySelector('.sw-btn');
+    if(sw)sw.addEventListener('click',e=>{e.stopPropagation();switchPlayer(p.id);showHub()});
+    row.querySelector('.dl-btn').addEventListener('click',e=>{
+      e.stopPropagation();
+      showConfirm(`Remover ${p.name}?`,()=>{removePlayer(p.id);const d2=loadData();d2.players.length?showPlayers():initWelcome()});
+    });
+    list.appendChild(row);
+  });
+  showScreen('scrPlayers');
+}
+document.getElementById('btnAddPlayer').addEventListener('click',initWelcome);
+document.getElementById('btnResetAll').addEventListener('click',()=>{showConfirm('RESETAR TUDO? Todo progresso será apagado!',()=>{resetAll();initWelcome()})});
+document.getElementById('btnBackHub').addEventListener('click',()=>{getActive()?showHub():initWelcome()});
+
+// LEVEL
+function startLevel(i){
+  curLv=i;curQ=0;lvScore=0;locked=false;
+  lives=LEVELS[i].lives;
+  document.getElementById('lvlBadge').textContent=`FASE ${i+1}`;
+  updateHUD();renderQ();showScreen('scrLevel');
+}
+
+function updateHUD(){
+  const lv=LEVELS[curLv];const p=getActive();
+  const h=document.getElementById('hearts');h.innerHTML='';
+  for(let i=0;i<lv.lives;i++){const s=document.createElement('span');s.className='heart'+(i>=lives?' lost':'');s.textContent='❤️';h.appendChild(s)}
+  document.getElementById('lvlCoins').textContent=p?p.coins:0;
+  const t=lv.questions.length;
+  document.getElementById('lvlProgress').style.width=`${(curQ/t)*100}%`;
+  document.getElementById('lvlProgressText').textContent=`${curQ} / ${t}`;
+}
+
+function renderQ(){
+  const lv=LEVELS[curLv];
+  if(curQ>=lv.questions.length){finishLevel();return}
+  locked=false;const q=lv.questions[curQ];
+  const qA=document.getElementById('questionArea');const aA=document.getElementById('answerArea');
+  updateHUD();
+  let html=`<p class="q-text">${q.text}</p>`;
+  if(lv.showHints&&q.hint)html+=`<div class="q-hint show">💡 ${q.hint}</div>`;
+  qA.innerHTML=html;
+
+  if(q.type==='choice'){
+    aA.innerHTML='<div class="opt-grid" id="optG"></div>';
+    const g=document.getElementById('optG');
+    q.options.forEach((o,i)=>{
+      const b=document.createElement('button');b.className='opt-btn';b.textContent=o;
+      b.setAttribute('ontouchstart','');
+      b.addEventListener('click',()=>handleChoice(i,b));g.appendChild(b);
+    });
+  } else {
+    aA.innerHTML=`<div class="tf-grid"><button class="opt-btn" id="bT" ontouchstart="">✅ VERDADEIRO</button><button class="opt-btn" id="bF" ontouchstart="">❌ FALSO</button></div>`;
+    document.getElementById('bT').addEventListener('click',function(){handleTF(true,this)});
+    document.getElementById('bF').addEventListener('click',function(){handleTF(false,this)});
+  }
+}
+
+function handleChoice(idx,btn){
+  if(locked)return;locked=true;
+  const q=LEVELS[curLv].questions[curQ];
+  const all=document.querySelectorAll('.opt-btn');all.forEach(b=>b.disabled=true);
+  if(idx===q.correct){btn.classList.add('correct');lvScore++;updatePlayer(p=>p.coins+=2);showFB(true)}
+  else{btn.classList.add('wrong');all[q.correct]?.classList.add('reveal');lives--;showFB(false)}
+  updateHUD();
+  setTimeout(()=>{if(lives<=0)failLevel();else{curQ++;renderQ()}},1200);
+}
+
+function handleTF(val,btn){
+  if(locked)return;locked=true;
+  const q=LEVELS[curLv].questions[curQ];
+  document.getElementById('bT').disabled=true;document.getElementById('bF').disabled=true;
+  if(val===q.correct){btn.classList.add('correct');lvScore++;updatePlayer(p=>p.coins+=2);showFB(true)}
+  else{btn.classList.add('wrong');(val?document.getElementById('bF'):document.getElementById('bT')).classList.add('reveal');lives--;showFB(false)}
+  updateHUD();
+  setTimeout(()=>{if(lives<=0)failLevel();else{curQ++;renderQ()}},1200);
+}
+
+function showFB(ok){
+  const o=document.getElementById('feedbackOverlay'),e=document.getElementById('fbEmoji'),m=document.getElementById('fbMsg');
+  if(ok){
+    e.textContent=['🎉','⭐','💎','🏆','✨','🌟'][Math.floor(Math.random()*6)];
+    m.textContent=['MUITO BEM!','ARRASOU!','ISSO AÍ!','PERFEITO!','SHOW!','DEMAIS!'][Math.floor(Math.random()*6)];
+    m.className='msg green';
+  } else {
+    e.textContent=['😅','🤔','💪','📚'][Math.floor(Math.random()*4)];
+    m.textContent=lives>0?'QUASE LÁ!':'NÃO FOI DESSA VEZ...';m.className='msg red';
+  }
+  o.classList.add('show');setTimeout(()=>o.classList.remove('show'),900);
+}
+
+function finishLevel(){
+  const lv=LEVELS[curLv],t=lv.questions.length,pct=lvScore/t;
+  const stars=pct===1?3:pct>=0.7?2:1;
+  const bonus=lv.coinsReward+(stars===3?10:stars===2?5:0);
+  updatePlayer(p=>{p.levels[curLv+1]={completed:true,stars,score:lvScore};p.coins+=bonus});
+  document.getElementById('rewardEmoji').textContent=stars===3?'🏆':stars===2?'🌟':'💪';
+  document.getElementById('rewardTitle').textContent=stars===3?'PERFEITO!':stars===2?'MUITO BEM!':'FASE COMPLETA!';
+  document.getElementById('rewardMsg').textContent=`Acertou ${lvScore} de ${t}! ${'⭐'.repeat(stars)}`;
+  document.getElementById('rewardCoins').textContent=`+${bonus} 💎`;
+  if(curLv<4){document.getElementById('rewardMiniGameCard').classList.remove('hidden');setupMG()}
+  else document.getElementById('rewardMiniGameCard').classList.add('hidden');
+  showScreen('scrReward');
+}
+
+function failLevel(){
+  document.getElementById('rewardEmoji').textContent='📚';
+  document.getElementById('rewardTitle').textContent='VIDAS ESGOTADAS!';
+  document.getElementById('rewardMsg').textContent=`Acertou ${lvScore}. Tente de novo!`;
+  document.getElementById('rewardCoins').textContent='';
+  document.getElementById('rewardMiniGameCard').classList.add('hidden');
+  showScreen('scrReward');
+}
+
+document.getElementById('btnRewardContinue').addEventListener('click',()=>{
+  clearMG();const p=getActive();
+  if(p?.levels[curLv+1]?.completed&&curLv===4)showEnd();else showHub();
+});
+
+// END
+function showEnd(){
+  const p=getActive();if(!p)return showHub();
+  document.getElementById('endMsg').textContent=`${p.name}, você completou todas as 5 fases!`;
+  let ts=0,tsc=0,tq=0;
+  for(let i=1;i<=5;i++){if(p.levels[i]){ts+=p.levels[i].stars||0;tsc+=p.levels[i].score||0}tq+=LEVELS[i-1].questions.length}
+  document.getElementById('endStats').innerHTML=`<p>⭐ Estrelas: <b class="text-gold">${ts}/15</b></p><p>✅ Acertos: <b class="text-green">${tsc}/${tq}</b></p><p>💎 Diamantes: <b class="text-gold">${p.coins}</b></p>`;
+  showScreen('scrEnd');
+}
+document.getElementById('btnEndReplay').addEventListener('click',()=>{updatePlayer(p=>{p.levels={}});showHub()});
+document.getElementById('btnEndMenu').addEventListener('click',showHub);
+
+// MINI GAME
+function setupMG(){
+  const mg=MINI_GAMES[curLv%MINI_GAMES.length];
+  document.getElementById('mgInstructions').textContent=mg.instructions;
+  document.getElementById('mgScore').textContent='Toque ▶️ para começar!';
+  mgScore=0;
+  const a=document.getElementById('mgArea');
+  a.innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:2.5rem;cursor:pointer" id="mgStart">▶️</div>';
+  document.getElementById('mgStart').addEventListener('click',runMG,{once:true});
+}
+
+function runMG(){
+  const mg=MINI_GAMES[curLv%MINI_GAMES.length];
+  const a=document.getElementById('mgArea');a.innerHTML='';mgScore=0;
+  let tl=mg.duration;
+  document.getElementById('mgScore').textContent=`⏱ ${tl}s · 💎 0`;
+  mgInt=setInterval(()=>{
+    const bad=Math.random()<0.2;
+    const pool=bad?mg.bad:mg.good;
+    const em=pool[Math.floor(Math.random()*pool.length)];
+    const el=document.createElement('div');el.className='mg-target';el.textContent=em;
+    el.style.left=Math.random()*85+'%';el.style.top=Math.random()*85+'%';
+    el.addEventListener('click',e=>{
+      e.stopPropagation();
+      if(bad){mgScore=Math.max(0,mgScore-2);el.style.opacity='0.3'}
+      else{mgScore++;el.style.transform='scale(0)'}
+      document.getElementById('mgScore').textContent=`⏱ ${tl}s · 💎 ${mgScore}`;
+      setTimeout(()=>el.remove(),200);
+    });
+    a.appendChild(el);
+    setTimeout(()=>{if(el.parentNode)el.remove()},1800);
+  },600);
+  const ti=setInterval(()=>{tl--;document.getElementById('mgScore').textContent=`⏱ ${tl}s · 💎 ${mgScore}`;if(tl<=0){clearInterval(ti);endMG()}},1000);
+}
+
+function endMG(){
+  clearInterval(mgInt);
+  document.getElementById('mgArea').innerHTML=`<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%"><div style="font-size:2.5rem">🎉</div><div style="font-family:'Bungee',cursive;color:var(--gold);font-size:1.2rem;margin-top:8px">+${mgScore} 💎</div></div>`;
+  document.getElementById('mgScore').textContent=`Ganhou ${mgScore} diamantes extras!`;
+  updatePlayer(p=>p.coins+=mgScore);
+}
+
+function clearMG(){clearInterval(mgInt);clearTimeout(mgTmr)}
+
+// CONFIRM
+let confirmCb=null;
+function showConfirm(t,cb){document.getElementById('confirmText').textContent=t;confirmCb=cb;document.getElementById('confirmOverlay').classList.add('show')}
+document.getElementById('confirmYes').addEventListener('click',()=>{document.getElementById('confirmOverlay').classList.remove('show');if(confirmCb)confirmCb();confirmCb=null});
+document.getElementById('confirmNo').addEventListener('click',()=>{document.getElementById('confirmOverlay').classList.remove('show');confirmCb=null});
+
+// BG
+(function(){const bg=document.getElementById('pixelBg');for(let i=0;i<40;i++){const s=document.createElement('div');s.className='star';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*70+'%';s.style.animationDelay=Math.random()*2+'s';s.style.width=s.style.height=(1+Math.random()*3)+'px';bg.appendChild(s)}})();
+
+// BOOT
+initWelcome();
+</script>
+</body>
+</html>
